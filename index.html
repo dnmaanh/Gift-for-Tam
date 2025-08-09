@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Quà cho Tâm</title>
+  <style>
+    :root{
+      --bg:#fff7f0; --card:#fff; --accent:#ff6b81; --ribbon:#ffd6e0;
+      --shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+    *{box-sizing:border-box}
+    body{font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; margin:0; background:linear-gradient(180deg,var(--bg), #fff); color:#2b2b2b; padding:28px}
+    .wrap{max-width:980px;margin:0 auto}
+    header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+    h1{font-size:20px;margin:0}
+    p.lead{margin:0;color:#6b6b6b}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px;margin-top:22px}
+    .gift{background:var(--card);border-radius:14px;padding:18px;display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:pointer;transition:transform .18s ease, box-shadow .18s ease;box-shadow:var(--shadow)}
+    .gift:hover{transform:translateY(-6px)}
+    .box{width:88px;height:88px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#fff,#fffaf6);position:relative}
+    /* ribbon */
+    .ribbon{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:62px;height:16px;background:var(--ribbon);border-radius:8px;font-size:12px;display:flex;align-items:center;justify-content:center;color:#9b3b4b;font-weight:600}
+    .bow{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);width:52px;height:32px;background:var(--accent);border-radius:6px 6px 12px 12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+    .gift-label{margin-top:12px;font-size:14px;color:#444}
+
+    /* modal */
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .18s}
+    .overlay.open{opacity:1;pointer-events:auto}
+    .card-modal{background:var(--card);border-radius:14px;max-width:720px;width:100%;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,0.25);position:relative}
+    .modal-close{position:absolute;right:12px;top:12px;border:0;background:transparent;font-size:18px;cursor:pointer}
+    .compliment{font-size:18px;margin:0 0 12px 0}
+    .sub{color:#6b6b6b;margin:0 0 18px 0}
+    .controls{display:flex;gap:10px}
+    .btn{padding:10px 14px;border-radius:10px;border:0;cursor:pointer;font-weight:600}
+    .btn.ghost{background:#f3f4f6}
+    .btn.primary{background:var(--accent);color:white}
+
+    footer{margin-top:20px;color:#777;font-size:13px}
+
+    @media (max-width:520px){.box{width:72px;height:72px}.gift{padding:12px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div style="font-size:34px;line-height:1">🎁</div>
+      <div>
+        <h1>Các hộp quà nhỏ dành cho Bùi Thanh Tâm</h1>
+        <p class="lead">Ấn vào bất kỳ hộp quà nào để mở</p>
+      </div>
+    </header>
+
+    <div class="grid" id="grid"></div>
+
+    <footer>
+      <small>Thanhtam05nè</small>
+    </footer>
+  </div>
+
+  <!-- modal -->
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="card-modal" role="dialog" aria-modal="true">
+      <button class="modal-close" id="closeBtn" title="Đóng">✕</button>
+      <h2 style="margin-top:0">Quà tặng cho <span style="color:var(--accent)">Bùi Thanh Tâm</span></h2>
+      <p class="compliment" id="complimentText"></p>
+      <p class="sub" id="subText"></p>
+      <div class="controls">
+        <button class="btn primary" id="nextBtn">Mở hộp khác</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const praises = [
+      'Tâm luôn tỏa nắng — chỉ cần em nở nụ cười là anh như bừng sáng cả ngày!',
+      'Mọi người đều cảm thấy ấm áp khi ở bên Tâm, em thật là đặc biệt.',
+      'Tâm thông minh, dí dỏm và luôn biết cách khiến người khác vui.',
+      'Giọng nói của Tâm nhẹ nhàng như gió mùa xuân — làm anh nghe là nhớ mãi.',
+      'Tâm là một người có trái tim tốt bụng, chân thành và luôn quan tâm đến mọi người xung quanh.',
+      'Mỗi khi Tâm xuất hiện, mọi thứ xung quanh trở nên đẹp hơn.',
+      'Tâm là động lực cho anh khiến mọi thử thách trở nên dễ dàng hơn.',
+      'Phong cách và nụ cười của Tâm thật cuốn hút - khiến anh không thể rời mắt.',
+      'Tâm làm việc chăm chỉ và luôn khiến anh tự hào về em.',
+      'Em là nguồn cảm hứng nhỏ bé nhưng mạnh mẽ cho anh.'
+    ];
+
+    const grid = document.getElementById('grid');
+    const overlay = document.getElementById('overlay');
+    const complimentText = document.getElementById('complimentText');
+    const subText = document.getElementById('subText');
+    const closeBtn = document.getElementById('closeBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const copyBtn = document.getElementById('copyBtn');
+
+    // Build 10 gift boxes
+    for (let i = 0; i < 10; i++){
+      const g = document.createElement('button');
+      g.className = 'gift';
+      g.setAttribute('data-id', i);
+      g.innerHTML = `
+        <div class="box">
+          <div class="ribbon">Quà tặng</div>
+          <div class="bow">🎀</div>
+        </div>
+        <div class="gift-label">Hộp ${i+1}</div>
+      `;
+      g.addEventListener('click', ()=> openGift(i));
+      grid.appendChild(g);
+    }
+
+    function openGift(index){
+      const text = praises[index % praises.length];
+      complimentText.textContent = text;
+      subText.textContent = `Hộp ${index+1} — Dành riêng cho em`;
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
+      // update URL hash so you can share a direct link
+      history.replaceState(null, '', '#gift='+ (index+1));
+    }
+
+    function closeModal(){
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+
+    closeBtn.addEventListener('click', closeModal);
+    overlay.addEventListener('click', (e)=>{ if (e.target === overlay) closeModal(); });
+    nextBtn.addEventListener('click', ()=>{
+      // open a random other gift
+      const id = Math.floor(Math.random()*10);
+      openGift(id);
+    });
+
+    copyBtn.addEventListener('click', async ()=>{
+      try{
+        await navigator.clipboard.writeText(complimentText.textContent + ' — Dành cho Bùi Thanh Tâm');
+        copyBtn.textContent = 'Đã sao chép ✓';
+        setTimeout(()=> copyBtn.textContent = 'Sao chép lời khen', 1500);
+      }catch(e){
+        copyBtn.textContent = 'Không sao chép được';
+      }
+    });
+
+    // If URL has #gift=n open that gift on load
+    window.addEventListener('load', ()=>{
+      const h = location.hash.match(/gift=(\d+)/);
+      if (h){
+        const id = Math.max(1, Math.min(10, Number(h[1])))-1;
+        openGift(id);
+      }
+    });
+  </script>
+</body>
+</html>
